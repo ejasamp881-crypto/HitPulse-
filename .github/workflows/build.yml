@@ -5,9 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o HitPulse*.zip
-      - run: $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk
+      - run: |
+          for z in *.zip; do unzip -o "$z"; done
+          mk=$(find . -name Android.mk | head -n 1)
+          if [ -z "$mk" ]; then
+            echo "Android.mk tidak ditemukan. Isi repo:"
+            find . -maxdepth 3 -not -path './.git*'
+            exit 1
+          fi
+          cd "$(dirname "$mk")"
+          $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=./Android.mk NDK_APPLICATION_MK=./Application.mk
       - uses: actions/upload-artifact@v4
         with:
           name: HitPulse
-          path: libs/
+          path: '**/libs/'

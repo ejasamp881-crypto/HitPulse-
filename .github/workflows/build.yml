@@ -7,13 +7,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           for z in *.zip; do unzip -o "$z"; done
-          mk=$(find . -name Android.mk | head -n 1)
-          if [ -z "$mk" ]; then
-            echo "Android.mk tidak ditemukan. Isi repo:"
-            find . -maxdepth 3 -not -path './.git*'
-            exit 1
-          fi
-          cd "$(dirname "$mk")"
+          cd "$(dirname "$(find . -name Android.mk | head -n 1)")"
+          printf '%s\n' 'APP_STL := c++_static' 'APP_ABI := armeabi-v7a arm64-v8a' 'APP_PLATFORM := android-24' > Application.mk
+          ls
           $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=./Android.mk NDK_APPLICATION_MK=./Application.mk
       - uses: actions/upload-artifact@v4
         with:
